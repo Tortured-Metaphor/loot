@@ -123,7 +123,7 @@ fn roll_rarity(force_legendary: bool) -> Rarity {
 fn generate_loot(force_legendary: bool) -> LootDrop {
     let mut rng = rand::thread_rng();
 
-    let adjectives = vec![
+    let adjectives = [
         "Cursed", "Slightly Damp", "Suspiciously Warm", "Legendary",
         "Forgotten", "Half-Eaten", "Glowing", "Sentient",
         "Bureaucratic", "Passive-Aggressive", "Lukewarm",
@@ -134,7 +134,7 @@ fn generate_loot(force_legendary: bool) -> LootDrop {
         "Aerodynamic", "Bedazzled", "Discount", "Off-Brand",
     ];
 
-    let items = vec![
+    let items = [
         "Spoon", "Sock", "Umbrella", "Tax Return", "Sandwich",
         "Doorknob", "Candle", "Brick", "Bucket", "Scroll",
         "Thermos", "Kazoo", "Spatula", "Monocle", "Boot",
@@ -144,7 +144,7 @@ fn generate_loot(force_legendary: bool) -> LootDrop {
         "Snow Globe", "Traffic Cone", "Lawn Flamingo", "Plunger",
     ];
 
-    let titles = vec![
+    let titles = [
         "Moderate Anxiety", "Extreme Confidence", "Mild Regret",
         "Questionable Decisions", "Perpetual Lateness",
         "Unearned Swagger", "Quiet Desperation", "Reckless Optimism",
@@ -158,19 +158,19 @@ fn generate_loot(force_legendary: bool) -> LootDrop {
         "Unnecessary Force", "Weaponized Kindness",
     ];
 
-    let positive_stats = vec![
+    let positive_stats = [
         "Charisma", "Strength", "Wisdom", "Agility", "Luck",
         "Stealth", "Vibes", "Hustle", "Swagger", "Focus",
         "Eloquence", "Stamina", "Chill", "Audacity",
     ];
 
-    let negative_stats = vec![
+    let negative_stats = [
         "Dignity", "Sleep Quality", "Punctuality", "Self-Awareness",
         "Attention Span", "Impulse Control", "Credibility",
         "Personal Space", "Indoor Voice", "Table Manners",
     ];
 
-    let flavors = vec![
+    let flavors = [
         "Nobody knows why it's wet.",
         "Smells faintly of ambition.",
         "Previous owner left no forwarding address.",
@@ -249,4 +249,50 @@ fn main() {
         }
     }
     println!();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn crit_forces_legendary() {
+        for _ in 0..100 {
+            assert!(matches!(roll_rarity(true), Rarity::Legendary));
+        }
+    }
+
+    #[test]
+    fn gold_value_within_rarity_range() {
+        let cases = [
+            (Rarity::Common, 1u32),
+            (Rarity::Uncommon, 5),
+            (Rarity::Rare, 25),
+            (Rarity::Epic, 100),
+            (Rarity::Legendary, 500),
+        ];
+        for (rarity, base) in cases {
+            let drop = LootDrop {
+                adjective: String::new(),
+                item: String::new(),
+                title: String::new(),
+                rarity,
+                stats: vec![],
+                flavor: String::new(),
+            };
+            for _ in 0..50 {
+                let g = drop.gold_value();
+                assert!(g >= base && g < 2 * base, "{g} out of range for base {base}");
+            }
+        }
+    }
+
+    #[test]
+    fn legendary_has_three_stats() {
+        for _ in 0..50 {
+            let drop = generate_loot(true);
+            assert!(matches!(drop.rarity, Rarity::Legendary));
+            assert_eq!(drop.stats.len(), 3);
+        }
+    }
 }
