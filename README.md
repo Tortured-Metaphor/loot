@@ -5,6 +5,12 @@ A CLI that generates random fantasy loot drops.
 ## Install
 
 ```bash
+cargo install loot-cli
+```
+
+Or from source:
+
+```bash
 cargo install --git https://github.com/Tortured-Metaphor/loot
 ```
 
