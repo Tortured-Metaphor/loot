@@ -1,0 +1,13 @@
+[package]
+name = "loot"
+version = "0.1.0"
+edition = "2021"
+description = "A CLI that generates random fantasy loot drops. Because every adventurer deserves a Cursed Spoon of Moderate Anxiety."
+license = "MIT"
+repository = "https://github.com/Tortured-Metaphor/loot"
+keywords = ["cli", "game", "loot", "random", "fun"]
+categories = ["command-line-utilities", "games"]
+
+[dependencies]
+rand = "0.8"
+clap = { version = "4", features = ["derive"] }
